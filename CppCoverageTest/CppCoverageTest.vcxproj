@@ -177,6 +177,7 @@
     <ClCompile Include="DebugInformationEnumeratorTest.cpp" />
     <None Include="OptimizedBuildVS2013\OptimizedBuildVS2013\OptimizedBuildVS2013.cpp" />
     <ClCompile Include="FilterAssistantTest.cpp" />
+    <ClCompile Include="FunctionCoverageFilterTest.cpp" />
     <ClCompile Include="UnifiedDiffCoverageFilterManagerTest.cpp" />
     <ClCompile Include="OptionsParserUnifiedDiffTest.cpp" />
     <ClCompile Include="WildcardCoverageFilterTest.cpp" />

@@ -25,6 +25,7 @@ namespace CppCoverage
 	    const CoverageFilterSettings& settings,
 	    const std::vector<UnifiedDiffSettings>& unifiedDiffSettings,
 	    const std::vector<std::wstring>& excludedLineRegexes,
+	    const std::vector<std::wstring>& excludedFunctionPatterns,
 	    const std::vector<SubstitutePdbSourcePath>& substitutePdbSourcePath)
 	    : startInfo_{startInfo},
 	      coverageFilterSettings_{settings},
@@ -34,6 +35,7 @@ namespace CppCoverage
 	      maxUnmatchPathsForWarning_{0},
 	      optimizedBuildSupport_{false},
 	      excludedLineRegexes_{excludedLineRegexes},
+	      excludedFunctionPatterns_{excludedFunctionPatterns},
 	      substitutePdbSourcePath_{substitutePdbSourcePath}
 	{
 	}
@@ -120,6 +122,13 @@ namespace CppCoverage
 	const std::vector<std::wstring>& RunCoverageSettings::GetExcludedLineRegexes() const
 	{
 		return excludedLineRegexes_;
+	}
+
+	//-------------------------------------------------------------------------
+	const std::vector<std::wstring>&
+	RunCoverageSettings::GetExcludedFunctionPatterns() const
+	{
+		return excludedFunctionPatterns_;
 	}
 
 	//-------------------------------------------------------------------------

@@ -41,6 +41,11 @@ namespace CppCoverage
 			const FileFilter::ModuleInfo&,
 			const FileFilter::FileInfo&,
 			const FileFilter::LineInfo&) = 0;
+		// Excluded functions are neither instrumented nor reported, so they
+		// are removed from both the numerator and the denominator.
+		virtual bool IsFunctionSelected(
+			const std::wstring& sourceFile,
+			const std::wstring& functionName) = 0;
 	};
 }
 

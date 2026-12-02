@@ -170,6 +170,36 @@ namespace CppCoverageTest
 	};
 
 	//-------------------------------------------------------------------------
+	// --excluded_functions must remove the whole function from the report:
+	// the excluded lines get neither a breakpoint nor an entry in the
+	// coverage data, so they leave the denominator too.
+	TEST_F(CodeCoverageRunnerTest, RunCoverageExcludedFunction)
+	{
+		const auto testBasicFilename =
+		    TestCoverageConsole::GetTestBasicFilename().wstring();
+
+		CoverageArgs args{
+		    std::vector<std::wstring>{ TestCoverageConsole::TestBasic },
+		    TestCoverageConsole::GetOutputBinaryPath().filename().wstring(),
+		    testBasicFilename };
+		args.excludedFunctionPatterns_ = { L"*TestBasic.cpp?RunTestBasic*" };
+
+		Plugin::CoverageData coverageData = ComputeCoverageDataPatterns(args);
+		auto& file = GetFirstFileCoverage(coverageData);
+
+		// RunTestBasic() body lines are gone, executed or not.
+		int line = TestCoverageConsole::GetTestBasicLine() + 1;
+		ASSERT_EQ(nullptr, file[line++]);
+		ASSERT_EQ(nullptr, file[line++]);
+		ASSERT_EQ(nullptr, file[line++]);
+		ASSERT_EQ(nullptr, file[line++]);
+
+		// A different function of the same file is still reported, so the
+		// filter did not drop the whole source file.
+		ASSERT_FALSE(file.GetLines().empty());
+	}
+
+	//-------------------------------------------------------------------------
 	TEST_F(CodeCoverageRunnerTest, RunCoverage)
 	{		
 		const auto testBasicFilename = TestCoverageConsole::GetTestBasicFilename().wstring();

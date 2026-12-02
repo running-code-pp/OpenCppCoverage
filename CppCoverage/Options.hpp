@@ -85,6 +85,9 @@ namespace CppCoverage
 		void AddExcludedLineRegex(const std::wstring&);
 		const std::vector<std::wstring>& GetExcludedLineRegexes() const;
 
+		void AddExcludedFunction(const std::wstring&);
+		const std::vector<std::wstring>& GetExcludedFunctions() const;
+
 		void AddSubstitutePdbSourcePath(SubstitutePdbSourcePath&&);
 		const std::vector<SubstitutePdbSourcePath>& GetSubstitutePdbSourcePaths() const;
 
@@ -110,6 +113,7 @@ namespace CppCoverage
 		std::vector<std::filesystem::path> inputCoveragePaths_;
 		std::vector<UnifiedDiffSettings> unifiedDiffSettingsCollection_;
 		std::vector<std::wstring> excludedLineRegexes_;
+		std::vector<std::wstring> excludedFunctionPatterns_;
 		std::vector<SubstitutePdbSourcePath> substitutePdbSourcePaths_;
 	};
 }

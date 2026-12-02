@@ -22,6 +22,7 @@
 #include "WildcardCoverageFilter.hpp"
 #include "ICoverageFilterManager.hpp"
 #include "UnifiedDiffCoverageFilterManager.hpp"
+#include "FunctionCoverageFilter.hpp"
 #include "FileFilter/LineFilter.hpp"
 
 namespace FileFilter
@@ -41,6 +42,7 @@ namespace CppCoverage
 			const CoverageFilterSettings&,
 			const std::vector<UnifiedDiffSettings>&,
 			const std::vector<std::wstring>& excludedLineRegexes,
+			const std::vector<std::wstring>& excludedFunctionPatterns,
 			bool useReleaseCoverageFilter);
 
 		~CoverageFilterManager();
@@ -51,6 +53,9 @@ namespace CppCoverage
 			const FileFilter::ModuleInfo&,
 			const FileFilter::FileInfo&,
 			const FileFilter::LineInfo&) override;
+		bool IsFunctionSelected(
+			const std::wstring& sourceFile,
+			const std::wstring& functionName) override;
 
 		std::vector<std::wstring> ComputeWarningMessageLines(size_t maxUnmatchPaths) const;
 
@@ -61,6 +66,7 @@ namespace CppCoverage
 		const WildcardCoverageFilter wildcardCoverageFilter_;
 		UnifiedDiffCoverageFilterManager unifiedDiffCoverageFilterManager_;
 		FileFilter::LineFilter lineFilter_;
+		const FunctionCoverageFilter functionCoverageFilter_;
 
 		const std::unique_ptr<FileFilter::ReleaseCoverageFilter> optionalReleaseCoverageFilter_;
 	};

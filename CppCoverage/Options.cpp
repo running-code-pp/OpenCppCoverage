@@ -208,6 +208,18 @@ namespace CppCoverage
 	}
 
 	//-------------------------------------------------------------------------
+	void Options::AddExcludedFunction(const std::wstring& excludedFunction)
+	{
+		excludedFunctionPatterns_.push_back(excludedFunction);
+	}
+
+	//-------------------------------------------------------------------------
+	const std::vector<std::wstring>& Options::GetExcludedFunctions() const
+	{
+		return excludedFunctionPatterns_;
+	}
+
+	//-------------------------------------------------------------------------
 	void Options::AddSubstitutePdbSourcePath(SubstitutePdbSourcePath&& substitutePdbSourcePath)
 	{
 		substitutePdbSourcePaths_.push_back(std::move(substitutePdbSourcePath));
@@ -253,6 +265,11 @@ namespace CppCoverage
 		ostr << L"Excluded line regular expressions: ";
 		for (const auto& excludedRegex : options.excludedLineRegexes_)
 			ostr << excludedRegex << L" ";
+		ostr << std::endl;
+
+		ostr << L"Excluded functions: ";
+		for (const auto& excludedFunction : options.excludedFunctionPatterns_)
+			ostr << excludedFunction << L" ";
 		ostr << std::endl;
 
 		ostr << L"Substitute pdb source paths: ";

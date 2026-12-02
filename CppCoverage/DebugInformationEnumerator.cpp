@@ -18,6 +18,7 @@
 #include "DebugInformationEnumerator.hpp"
 
 #include <Windows.h>
+#include <dbghelp.h>
 #include <diacreate.h>
 #include <dia2.h>
 #include <atlbase.h>
@@ -214,8 +215,10 @@ namespace CppCoverage
 
 	//--------------------------------------------------------------------------
 	DebugInformationEnumerator::DebugInformationEnumerator(
-	    const std::vector<SubstitutePdbSourcePath>& substitutePdbSourcePaths)
+	    const std::vector<SubstitutePdbSourcePath>& substitutePdbSourcePaths,
+	    bool functionNamesNeeded)
 		: substitutePdbSourcePaths_{ substitutePdbSourcePaths }
+		, functionNamesNeeded_{ functionNamesNeeded }
 	{
 	}
 
@@ -228,6 +231,9 @@ namespace CppCoverage
 
 		if (!sourcePtr)
 			return false;
+
+		// Symbol indices are only meaningful inside one module's PDB.
+		functionNameBySymbolIndex_.clear();
 
 		CComPtr<IDiaSession> sessionPtr;
 		if (sourcePtr->openSession(&sessionPtr) != S_OK || !sessionPtr)
@@ -344,7 +350,11 @@ namespace CppCoverage
 			if (symbol->get_symIndexId(&symIndex) != S_OK)
 				THROW("DIA: Cannot get symIndex");
 
-			lines_.emplace_back(linenum, virtualAddress, symIndex);
+			lines_.emplace_back(linenum,
+			                    virtualAddress,
+			                    symIndex,
+			                    functionNamesNeeded_ ? GetFunctionName(*symbol)
+			                                         : std::wstring{});
 		}
 	}
 
@@ -373,5 +383,44 @@ namespace CppCoverage
 		}
 
 		return filenameStr;
+	}
+
+	//----------------------------------------------------------------------
+	std::wstring DebugInformationEnumerator::GetFunctionName(IDiaSymbol& symbol) const
+	{
+		unsigned long symIndex = 0;
+		if (symbol.get_symIndexId(&symIndex) != S_OK)
+			return std::wstring{};
+
+		auto it = functionNameBySymbolIndex_.find(symIndex);
+		if (it != functionNameBySymbolIndex_.end())
+			return it->second;
+
+		// Ask DIA for a human readable name. Plain get_undecoratedName returns
+		// "void __cdecl Sample::Run(void)", which nobody would write in a
+		// filter: drop the return type and the calling convention keywords to
+		// get "Sample::Run(void)". The filter also accepts the same name
+		// without arguments (see FunctionCoverageFilter).
+		//
+		// DiaString handles the release of DIA allocated BSTR (see above):
+		// SysFreeString must not be used with them on x64.
+		DiaString undecoratedName;
+		std::wstring functionName;
+		if (symbol.get_undecoratedNameEx(
+		        UNDNAME_NO_FUNCTION_RETURNS | UNDNAME_NO_MS_KEYWORDS,
+		        &undecoratedName) == S_OK)
+		{
+			functionName = undecoratedName;
+		}
+
+		if (functionName.empty())
+		{
+			DiaString name;
+			if (symbol.get_name(&name) == S_OK)
+				functionName = name;
+		}
+
+		functionNameBySymbolIndex_.emplace(symIndex, functionName);
+		return functionName;
 	}
 }

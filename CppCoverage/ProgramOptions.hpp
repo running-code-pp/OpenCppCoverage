@@ -50,6 +50,7 @@ namespace CppCoverage
 		static const std::string ContinueAfterCppExceptionOption;
 		static const std::string OptimizedBuildOption;
 		static const std::string ExcludedLineRegexOption;
+		static const std::string ExcludedFunctionOption;
 		static const std::string SubstitutePdbSourcePathOption;
 
 		explicit ProgramOptions(const std::vector<std::unique_ptr<IOptionParser>>&);

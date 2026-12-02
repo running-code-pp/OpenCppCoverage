@@ -87,6 +87,10 @@ namespace CppCoverage
 					"Enable heuristics to support optimized build. See documentation for restrictions.")
 				(ProgramOptions::ExcludedLineRegexOption.c_str(), po::value<T_Strings>()->composing(),
 					"Exclude all lines match the regular expression. Regular expression must match the whole line.")
+				(ProgramOptions::ExcludedFunctionOption.c_str(), po::value<T_Strings>()->composing(),
+					"Exclude every line of the matching functions, from both the report and the instrumentation.\n"
+					"Format: <filePattern>?<functionPattern>. <filePattern> is optional and default to every source file.\n"
+					"Use the same '*' wildcards as --sources. Can have multiple occurrences.")
 				(ProgramOptions::SubstitutePdbSourcePathOption.c_str(), po::value<T_Strings>()->composing(),
 					"Substitute the starting path defined in the pdb by a local path.\nFormat: <pdbStartPath>?<localPath>. " 
 					"Can have multiple occurrences.");
@@ -127,6 +131,7 @@ namespace CppCoverage
 	const std::string ProgramOptions::ContinueAfterCppExceptionOption = "continue_after_cpp_exception";
 	const std::string ProgramOptions::OptimizedBuildOption = "optimized_build";
 	const std::string ProgramOptions::ExcludedLineRegexOption = "excluded_line_regex";
+	const std::string ProgramOptions::ExcludedFunctionOption = "excluded_functions";
 	const std::string ProgramOptions::SubstitutePdbSourcePathOption = "substitute_pdb_source_path";
     const std::string ProgramOptions::StopOnAssertOption = "stop_on_assert";
 

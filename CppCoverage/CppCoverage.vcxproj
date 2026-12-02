@@ -173,6 +173,7 @@
     <ClInclude Include="ExportPluginDescription.hpp" />
     <ClInclude Include="FileSystem.hpp" />
     <ClInclude Include="FilterAssistant.hpp" />
+    <ClInclude Include="FunctionCoverageFilter.hpp" />
     <ClInclude Include="IOptionParser.hpp" />
     <ClInclude Include="IFileSystem.hpp" />
     <ClInclude Include="MonitoredLineRegister.hpp" />
@@ -214,6 +215,7 @@
     <ClCompile Include="ExportOptionParser.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="FilterAssistant.cpp" />
+    <ClCompile Include="FunctionCoverageFilter.cpp" />
     <ClCompile Include="MonitoredLineRegister.cpp" />
     <ClCompile Include="RunCoverageSettings.cpp" />
     <ClCompile Include="UnifiedDiffCoverageFilterManager.cpp" />

@@ -164,22 +164,40 @@ namespace CppCoverage
 	                                    const std::vector<Line>& lines)
 	{
 		std::vector<FileFilter::LineInfo> lineInfos;
+		std::vector<std::wstring> functionNames;
+		lineInfos.reserve(lines.size());
+		functionNames.reserve(lines.size());
 
 		for (const auto& line : lines)
 		{
 			lineInfos.emplace_back(
 			    line.lineNumber_, line.virtualAddress_, line.symbolIndex_);
+			functionNames.push_back(line.functionName_);
 		}
 
+		// Keep the complete line set: FileFilter caches (optimized build
+		// support, unified diff) reason on every line of the file. Excluded
+		// functions are dropped just below, before any breakpoint is written.
 		FileFilter::FileInfo fileInfo{path, std::move(lineInfos)};
 		const auto& moduleInfo = GetModuleInfo();
 
 		std::vector<DWORD64> addresses;
 		LineNumberByAddress lineNumberByAddress;
 
-		for (const auto& lineInfo : fileInfo.lineInfoColllection_)
+		const auto& lineInfoCollection = fileInfo.lineInfoColllection_;
+		const auto sourceFilePath = path.wstring();
+
+		for (size_t i = 0; i < lineInfoCollection.size(); ++i)
 		{
+			const auto& lineInfo = lineInfoCollection[i];
 			auto lineNumber = lineInfo.lineNumber_;
+
+			if (!coverageFilterManager_->IsFunctionSelected(
+			        sourceFilePath, functionNames[i]))
+			{
+				continue;
+			}
+
 			if (coverageFilterManager_->IsLineSelected(
 			        moduleInfo, fileInfo, lineInfo))
 			{

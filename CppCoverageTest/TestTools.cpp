@@ -144,6 +144,7 @@ namespace CppCoverageTest
 				coverageFilterSettings,
 				args.unifiedDiffSettingsCollection_,
 				args.excludedLineRegexes_,
+				args.excludedFunctionPatterns_,
 				args.substitutePdbSourcePath_);
 			settings.SetCoverChildren(args.coverChildren_);
 			settings.SetContinueAfterCppException(args.continueAfterCppException_);

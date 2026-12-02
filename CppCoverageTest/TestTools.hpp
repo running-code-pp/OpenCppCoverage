@@ -65,6 +65,7 @@ namespace CppCoverageTest
 			bool continueAfterCppException_ = false;
 			bool optimizedBuildSupport_ = false;
 			std::vector<std::wstring> excludedLineRegexes_;
+			std::vector<std::wstring> excludedFunctionPatterns_;
 			std::vector<CppCoverage::SubstitutePdbSourcePath> substitutePdbSourcePath_;
 		};
 

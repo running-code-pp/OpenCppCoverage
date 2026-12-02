@@ -69,14 +69,17 @@ namespace CppCoverage
 			settings.GetCoverageFilterSettings(),
 			settings.GetUnifiedDiffSettings(), 
 			settings.GetExcludedLineRegexes(),
+			settings.GetExcludedFunctionPatterns(),
 			settings.GetOptimizedBuildSupport());
 
 		monitoredLineRegister_ = std::make_unique<MonitoredLineRegister>(
 		    breakpoint_,
 		    executedAddressManager_,
 		    coverageFilterManager_,
-		    std::make_unique<DebugInformationEnumerator>(settings.GetSubstitutePdbSourcePaths()),
-			filterAssistant_);
+		    std::make_unique<DebugInformationEnumerator>(
+		        settings.GetSubstitutePdbSourcePaths(),
+		        !settings.GetExcludedFunctionPatterns().empty()),
+		    filterAssistant_);
 
 		const auto& startInfo = settings.GetStartInfo();
 		int exitCode = debugger.Debug(startInfo, *this);

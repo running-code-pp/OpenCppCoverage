@@ -247,6 +247,22 @@ namespace CppCoverage
 			}
 		}
 
+		//----------------------------------------------------------------------------
+		void
+		AddExcludedFunctions(const ProgramOptionsVariablesMap& variablesMap,
+		                     Options& options)
+		{
+			auto excludedFunctions =
+			    variablesMap.GetOptionalValue<std::vector<std::string>>(
+			        ProgramOptions::ExcludedFunctionOption);
+			if (excludedFunctions)
+			{
+				for (const auto& excludedFunction : *excludedFunctions)
+					options.AddExcludedFunction(
+					    Tools::LocalToWString(excludedFunction));
+			}
+		}
+
 		//---------------------------------------------------------------------
 		SubstitutePdbSourcePath
 		CreateSubstitutePdbSourcePath(const std::string& paths)
@@ -451,6 +467,7 @@ namespace CppCoverage
 		AddInputCoverages(variablesMap, options);
 		AddUnifiedDiff(variablesMap, options);
 		AddExcludedLineRegexes(variablesMap, options);
+		AddExcludedFunctions(variablesMap, options);
 		AddSubstitutePdbSourcePaths(variablesMap, options);
 
 		if (!options.GetStartInfo() && options.GetInputCoveragePaths().empty())

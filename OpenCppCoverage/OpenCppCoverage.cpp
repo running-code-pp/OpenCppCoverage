@@ -175,6 +175,7 @@ namespace OpenCppCoverage
 				    coverageFilterSettings,
 				    options.GetUnifiedDiffSettingsCollection(),
 				    options.GetExcludedLineRegexes(),
+				    options.GetExcludedFunctions(),
 				    options.GetSubstitutePdbSourcePaths());
 
 				runCoverageSettings.SetCoverChildren(options.IsCoverChildrenModeEnabled());

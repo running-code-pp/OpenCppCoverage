@@ -32,10 +32,12 @@ namespace CppCoverage
 		const CoverageFilterSettings& settings,
 		const std::vector<UnifiedDiffSettings>& unifiedDiffSettingsCollection,
 		const std::vector<std::wstring>& excludedLineRegexes,
+		const std::vector<std::wstring>& excludedFunctionPatterns,
 		bool useReleaseCoverageFilter)
 		: wildcardCoverageFilter_{ settings }
 		, unifiedDiffCoverageFilterManager_{ unifiedDiffSettingsCollection }
 		, lineFilter_{ excludedLineRegexes }
+		, functionCoverageFilter_{ excludedFunctionPatterns }
 		, optionalReleaseCoverageFilter_{ useReleaseCoverageFilter ?
 			std::make_unique<FileFilter::ReleaseCoverageFilter>() : nullptr }		
 	{
@@ -75,6 +77,14 @@ namespace CppCoverage
 			return false;
 
 		return unifiedDiffCoverageFilterManager_.IsLineSelected(fileInfo, lineInfo);
+	}
+
+	//-------------------------------------------------------------------------
+	bool CoverageFilterManager::IsFunctionSelected(
+		const std::wstring& sourceFile,
+		const std::wstring& functionName)
+	{
+		return functionCoverageFilter_.IsFunctionSelected(sourceFile, functionName);
 	}
 
 	//-------------------------------------------------------------------------

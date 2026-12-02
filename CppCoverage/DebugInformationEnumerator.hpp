@@ -17,6 +17,10 @@
 #pragma once
 
 #include <filesystem>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 #include "CppCoverageExport.hpp"
 #include "SubstitutePdbSourcePath.hpp"
@@ -24,6 +28,7 @@
 struct IDiaSession;
 struct IDiaLineNumber;
 struct IDiaSourceFile;
+struct IDiaSymbol;
 
 namespace CppCoverage
 {
@@ -35,10 +40,12 @@ namespace CppCoverage
 		{
 			Line(unsigned long lineNumber,
 			     int64_t virtualAddress,
-			     unsigned long symbolIndex)
+			     unsigned long symbolIndex,
+			     std::wstring functionName)
 			    : lineNumber_{lineNumber},
+			      symbolIndex_{symbolIndex},
 			      virtualAddress_{virtualAddress},
-			      symbolIndex_{symbolIndex}
+			      functionName_{std::move(functionName)}
 			{
 			}
 			Line(const Line&) = default;
@@ -48,6 +55,9 @@ namespace CppCoverage
 			unsigned long lineNumber_;
 			unsigned long symbolIndex_;
 			int64_t virtualAddress_;
+			// Undecorated name of the function containing this line
+			// ("CBizClass::DebugDump(int)"). Empty when DIA has no name.
+			std::wstring functionName_;
 		};
 
 		virtual ~IDebugInformationHandler() = default;
@@ -60,7 +70,12 @@ namespace CppCoverage
 	class CPPCOVERAGE_DLL DebugInformationEnumerator
 	{
 	  public:
-		explicit DebugInformationEnumerator(const std::vector<SubstitutePdbSourcePath>&);
+		// functionNamesNeeded enables the extra DIA name query. It is off by
+		// default so runs that do not use --excluded_functions keep their
+		// previous behaviour and cost.
+		explicit DebugInformationEnumerator(
+		    const std::vector<SubstitutePdbSourcePath>&,
+		    bool functionNamesNeeded = false);
 		bool Enumerate(const std::filesystem::path&,
 		               IDebugInformationHandler&);
 
@@ -72,8 +87,14 @@ namespace CppCoverage
 
 		std::filesystem::path
 		GetSourceFileName(IDiaSourceFile&) const;
+		std::wstring GetFunctionName(IDiaSymbol&) const;
 
 		std::vector<IDebugInformationHandler::Line> lines_;
 		const std::vector<SubstitutePdbSourcePath> substitutePdbSourcePaths_;
+		const bool functionNamesNeeded_;
+		// DIA function names are queried once per symbol and reused for every
+		// line of that function. Cleared for each module.
+		mutable std::unordered_map<unsigned long, std::wstring>
+		    functionNameBySymbolIndex_;
 	};
 }
